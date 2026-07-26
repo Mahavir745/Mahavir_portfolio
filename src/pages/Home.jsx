@@ -36,7 +36,14 @@ import {
   Briefcase,     // Stats: Years
   Layers,        // Projects: JS
   Atom,          // Projects: React
+  Brain,
+  Smartphone,
+  Sparkles,
+  Bot,
 } from "lucide-react";
+
+import { FaHtml5, FaJsSquare, FaReact, FaPython, FaNodeJs, FaGithub, FaGitAlt, FaRocket } from "react-icons/fa";
+import { SiTailwindcss, SiVercel, SiRender } from "react-icons/si";
 
 import { loadProjects } from "../utils/ProjectStore"
 
@@ -128,29 +135,53 @@ const EXPERIENCE_DATA = [
 const allProjects = loadProjects();
 const jsCount = allProjects.filter(p => p.tech === "JS").length;
 const reactCount = allProjects.filter(p => p.tech === "React").length;
+const aiCount = allProjects.filter(p => p.tech === "AI").length;
+const mobileCount = allProjects.filter(p => p.tech === "Mobile").length;
 
 const PROJECT_CATS = [
   { label: "JS Projects", count: jsCount, color: "#F7DF1E", Icon: Layers },
   { label: "React Projects", count: reactCount, color: "#61DAFB", Icon: Atom },
+  { label: "AI Driven", count: aiCount, color: "#f43f5e", Icon: Brain },
+  { label: "Mobile Apps", count: mobileCount, color: "#3b82f6", Icon: Smartphone },
 ];
 
 
 /**
- * Tech skills with proficiency levels.
- *   n = name  |  p = percent (0–100)  |  c = brand colour
+ * Tech skills categorized with Original Icons.
  */
 const SKILLS_DATA = [
-  { n: "HTML5 & CSS", p: 92, c: "#E44D26" },
-  { n: "JavaScript", p: 85, c: "#F7DF1E" },
-  { n: "React", p: 82, c: "#61DAFB" },
-  { n: "Tailwind CSS", p: 86, c: "#06B6D4" },
-  { n: "Python", p: 72, c: "#3776AB" },
-  { n: "Node.js", p: 68, c: "#339933" },
-  { n: "Git & GitHub", p: 80, c: "#F05032" },
+  {
+    categoryPrefix: "Core",
+    categoryColored: "Technologies",
+    skills: [
+      { n: "HTML5 & CSS", Icon: FaHtml5, c: "#E44D26" },
+      { n: "JavaScript", Icon: FaJsSquare, c: "#F7DF1E" },
+      { n: "React", Icon: FaReact, c: "#61DAFB" },
+      { n: "Tailwind CSS", Icon: SiTailwindcss, c: "#06B6D4" },
+      { n: "Python", Icon: FaPython, c: "#3776AB" },
+      { n: "Node.js", Icon: FaNodeJs, c: "#339933" },
+    ]
+  },
+  {
+    categoryPrefix: "Version Control &",
+    categoryColored: "Deployment",
+    skills: [
+      { n: "Git", Icon: FaGitAlt, c: "#F05032" },
+      { n: "GitHub", Icon: FaGithub, c: "var(--ink)" },
+      { n: "Vercel", Icon: SiVercel, c: "var(--ink)" },
+      { n: "Render", Icon: SiRender, c: "#46E3B7" },
+    ]
+  },
+  {
+    categoryPrefix: "AI",
+    categoryColored: "Tools",
+    skills: [
+      { n: "Claude", Icon: Sparkles, c: "#D97757" },
+      { n: "Antigravity", Icon: FaRocket, c: "#a855f7" },
+      { n: "Codex", Icon: Bot, c: "#00A67E" },
+    ]
+  }
 ];
-
-// Skills visible before "More" button
-const SKILLS_VISIBLE = 6;
 
 
 /* =============================================================
@@ -279,7 +310,7 @@ function HeroSection() {
         <span style={{ color: "var(--ink)" }}>I build products</span>
         <br />
         <span style={{ color: "var(--ink)" }}>people </span>
-        <span className="gt">love to use</span>
+        <span style={{ color: "var(--vio)" }}>love to use</span>
       </h1>
 
       {/* Subtitle */}
@@ -339,8 +370,8 @@ function StatsSection() {
 
         <div style={{ textAlign: "center", marginBottom: 48 }}>
           <Eyebrow text="About" />
-          <h2 style={{ fontSize: "clamp(26px, 4vw, 42px)", fontWeight: 800, letterSpacing: "-0.03em" }}>
-            Stages that <span className="gt">defined my journey</span>
+          <h2 style={{ fontSize: "clamp(32px, 5vw, 54px)", fontWeight: 800, letterSpacing: "-0.04em", marginBottom: 16 }}>
+            Stages that <span style={{ color: "var(--vio)" }}>defined my journey</span>
           </h2>
         </div>
 
@@ -617,8 +648,8 @@ function ExperienceSection() {
 
         <div style={{ textAlign: "center", marginBottom: 56 }}>
           <Eyebrow text="Career" />
-          <h2 style={{ fontSize: "clamp(26px, 4vw, 42px)", fontWeight: 800, letterSpacing: "-0.03em", marginBottom: 12 }}>
-            Work <span className="gt">Experience</span>
+          <h2 style={{ fontSize: "clamp(32px, 5vw, 54px)", fontWeight: 800, letterSpacing: "-0.04em", marginBottom: 16 }}>
+            Work <span style={{ color: "var(--vio)" }}>Experience</span>
           </h2>
           <p style={{ fontSize: 15, color: "var(--ink2)", maxWidth: 500, margin: "0 auto", lineHeight: 1.7 }}>
             Building impactful tech solutions across startups and social-impact organisations.
@@ -735,9 +766,6 @@ function ProjectsSection() {
    SECTION 5 — SKILLS
 ============================================================= */
 function SkillsSection() {
-  const [showAll, setShowAll] = useState(false);
-  const visibleSkills = showAll ? SKILLS_DATA : SKILLS_DATA.slice(0, SKILLS_VISIBLE);
-
   return (
     <section style={{ padding: "100px 0", background: "var(--bg2)", borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)" }}>
       <Container>
@@ -752,69 +780,48 @@ function SkillsSection() {
           </p>
         </div>
 
-        {/* Minimal Bento Grid */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
-          {visibleSkills.map(({ n, p, c }, idx) => (
-            <div
-              key={n}
-              style={{
-                padding: "28px",
-                borderRadius: 24,
-                background: "var(--surface)",
-                border: "1px solid var(--line)",
-                boxShadow: "0 4px 24px rgba(0, 0, 0, 0.03)",
-                transition: "all 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
-                display: "flex", flexDirection: "column", gap: 16,
-              }}
-              onMouseEnter={e => {
-                e.currentTarget.style.transform = "translateY(-4px)";
-                e.currentTarget.style.boxShadow = "0 12px 32px rgba(0,0,0,0.08)";
-                e.currentTarget.style.borderColor = `${c}40`;
-              }}
-              onMouseLeave={e => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 4px 24px rgba(0, 0, 0, 0.03)";
-                e.currentTarget.style.borderColor = "var(--line)";
-              }}
-            >
-              {/* Top row: Icon + Name */}
-              <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                <div style={{ width: 48, height: 48, borderRadius: 14, background: `${c}15`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <span style={{ width: 16, height: 16, borderRadius: "50%", background: c, boxShadow: `0 2px 8px ${c}80` }} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <h3 style={{ fontSize: 17, fontWeight: 700, color: "var(--ink)", letterSpacing: "-0.02em", marginBottom: 2 }}>{n}</h3>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: "var(--ink2)" }}>Proficiency: {p}%</span>
-                </div>
-              </div>
-
-              {/* Minimal Progress Bar */}
-              <div style={{ height: 6, borderRadius: 100, background: "var(--surfaceH)", overflow: "hidden", marginTop: "auto", border: "1px solid rgba(255,255,255,0.02)" }}>
-                <div
-                  style={{
-                    height: "100%",
-                    width: `${p}%`,
-                    borderRadius: 100,
-                    background: c,
-                    animation: `bar 1.2s cubic-bezier(0.16, 1, 0.3, 1) ${idx * 0.05}s both`
-                  }}
-                />
+        <div style={{ display: "flex", flexDirection: "column", gap: 64 }}>
+          {SKILLS_DATA.map((section) => (
+            <div key={section.categoryPrefix}>
+              <h3 style={{ fontSize: 24, fontWeight: 700, color: "var(--ink)", marginBottom: 24, borderBottom: "1px solid var(--line)", paddingBottom: 12 }}>
+                {section.categoryPrefix} <span style={{ color: "var(--vio)" }}>{section.categoryColored}</span>
+              </h3>
+              
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 16 }}>
+                {section.skills.map(({ n, Icon, c }) => (
+                  <div
+                    key={n}
+                    style={{
+                      padding: "16px 24px",
+                      borderRadius: 16,
+                      background: "var(--surface)",
+                      border: "1px solid var(--line)",
+                      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.02)",
+                      transition: "all 0.3s ease",
+                      display: "flex", alignItems: "center", gap: 16,
+                      cursor: "default"
+                    }}
+                    onMouseEnter={e => {
+                      e.currentTarget.style.transform = "translateY(-3px)";
+                      e.currentTarget.style.boxShadow = "0 8px 24px rgba(0,0,0,0.06)";
+                      e.currentTarget.style.borderColor = `${c}55`;
+                    }}
+                    onMouseLeave={e => {
+                      e.currentTarget.style.transform = "translateY(0)";
+                      e.currentTarget.style.boxShadow = "0 4px 12px rgba(0, 0, 0, 0.02)";
+                      e.currentTarget.style.borderColor = "var(--line)";
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", color: c, fontSize: 26 }}>
+                      <Icon />
+                    </div>
+                    <span style={{ fontSize: 16, fontWeight: 600, color: "var(--ink)", letterSpacing: "-0.01em" }}>{n}</span>
+                  </div>
+                ))}
               </div>
             </div>
           ))}
         </div>
-
-        {/* Show more / less */}
-        {SKILLS_DATA.length > SKILLS_VISIBLE && (
-          <div style={{ display: "flex", justifyContent: "center", marginTop: 48 }}>
-            <GhostButton onClick={() => setShowAll(v => !v)} style={{ fontSize: 14, padding: "12px 28px", borderRadius: 100 }}>
-              {showAll
-                ? <><ChevronUp size={16} /> Collapse</>
-                : <><ChevronDown size={16} /> View All Skills</>
-              }
-            </GhostButton>
-          </div>
-        )}
 
       </Container>
     </section>

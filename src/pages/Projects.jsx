@@ -15,6 +15,7 @@ import {
   User,
   Edit,
   Recycle,
+  Brain, Smartphone, Images
 } from "lucide-react";
 
 import { useAdmin } from "../context/AdminContext";
@@ -35,6 +36,8 @@ const TECH_CONFIG = {
   Py: { Icon: Terminal, color: "#3776AB", bg: "rgba(55,118,171,0.10)" },
   Node: { Icon: Server, color: "#22c55e", bg: "rgba(34,197,94,0.10)" },
   FS: { Icon: Layers, color: "#a855f7", bg: "rgba(168,85,247,0.10)" },
+  AI: { Icon: Brain, color: "#f43f5e", bg: "rgba(244,63,94,0.10)" },
+  Mobile: { Icon: Smartphone, color: "#3b82f6", bg: "rgba(59,130,246,0.10)" },
 };
 const FALLBACK_TECH = { Icon: Braces, color: "#888", bg: "rgba(128,128,128,0.08)" };
 
@@ -48,6 +51,8 @@ const TECH_OPTIONS = [
   { label: "Python", value: "Py", color: "#3776AB" },
   { label: "Node.js", value: "Node", color: "#339933" },
   { label: "Full Stack", value: "FS", color: "#a855f7" },
+  { label: "AI Driven", value: "AI", color: "#f43f5e" },
+  { label: "Mobile Apps", value: "Mobile", color: "#3b82f6" },
 ];
 
 
@@ -91,7 +96,40 @@ function AnimatedDesc({ isOpen, text }) {
 }
 
 
-function ProjectListCard({ project, onSetFeatured, onEdit, onDelete }) {
+function SnapshotPopup({ project, onClose }) {
+  if (!project) return null;
+  const snapshots = project.snapshots || [];
+
+  return (
+    <div style={{ position: "fixed", inset: 0, zIndex: 300, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.8)", backdropFilter: "blur(4px)" }} />
+      <div style={{ position: "relative", zIndex: 301, background: "var(--bg2)", width: "min(90vw, 600px)", maxHeight: "85vh", borderRadius: 24, display: "flex", flexDirection: "column", overflow: "hidden", border: "1px solid var(--line)", boxShadow: "0 24px 48px rgba(0,0,0,0.2)" }}>
+        
+        <div style={{ padding: "20px 24px", borderBottom: "1px solid var(--line)", display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--surface)" }}>
+          <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "var(--ink)" }}>{project.name} - App Flow</h3>
+          <button onClick={onClose} style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--ink2)" }}>
+            <X size={20} />
+          </button>
+        </div>
+
+        <div style={{ padding: 24, overflowY: "auto", display: "flex", flexDirection: "column", gap: 24 }}>
+          {snapshots.length === 0 ? (
+            <p style={{ textAlign: "center", color: "var(--ink3)", margin: "40px 0" }}>No snapshots added yet.</p>
+          ) : (
+            snapshots.map((src, i) => (
+              <div key={i} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <span style={{ fontSize: 14, fontWeight: 600, color: "var(--ink2)" }}>Step {i + 1}</span>
+                <img src={src} alt={`Snapshot ${i+1}`} style={{ width: "100%", borderRadius: 12, border: "1px solid var(--line)", objectFit: "cover", background: "var(--bg)" }} />
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProjectListCard({ project, onSetFeatured, onEdit, onDelete, onViewSnapshots }) {
   const { isAdmin } = useAdmin();
   const { color, bg } = getTechConfig(project.tech);
 
@@ -158,9 +196,15 @@ function ProjectListCard({ project, onSetFeatured, onEdit, onDelete }) {
         </div>
 
         <div style={{ display: "flex", gap: 12, alignItems: "center", marginTop: 8 }}>
-           <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, color: "#fff", background: "linear-gradient(135deg, var(--pur), var(--blu))", boxShadow: "var(--glow)", padding: "12px 24px", borderRadius: 12, textDecoration: "none", transition: "box-shadow 0.2s, transform 0.2s" }} onMouseEnter={e => { e.currentTarget.style.boxShadow = "var(--glowH)"; e.currentTarget.style.transform = "translateY(-2px)"; }} onMouseLeave={e => { e.currentTarget.style.boxShadow = "var(--glow)"; e.currentTarget.style.transform = "translateY(0)"; }}>
-             <ExternalLink size={16} /> Live Demo
-           </a>
+           {project.tech === "Mobile" ? (
+             <button onClick={() => onViewSnapshots(project)} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, color: "#fff", background: "linear-gradient(135deg, var(--pur), var(--blu))", boxShadow: "var(--glow)", padding: "12px 24px", borderRadius: 12, border: "none", cursor: "pointer", transition: "box-shadow 0.2s, transform 0.2s" }} onMouseEnter={e => { e.currentTarget.style.boxShadow = "var(--glowH)"; e.currentTarget.style.transform = "translateY(-2px)"; }} onMouseLeave={e => { e.currentTarget.style.boxShadow = "var(--glow)"; e.currentTarget.style.transform = "translateY(0)"; }}>
+               <Images size={16} /> Snapshots
+             </button>
+           ) : (
+             <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, color: "#fff", background: "linear-gradient(135deg, var(--pur), var(--blu))", boxShadow: "var(--glow)", padding: "12px 24px", borderRadius: 12, textDecoration: "none", transition: "box-shadow 0.2s, transform 0.2s" }} onMouseEnter={e => { e.currentTarget.style.boxShadow = "var(--glowH)"; e.currentTarget.style.transform = "translateY(-2px)"; }} onMouseLeave={e => { e.currentTarget.style.boxShadow = "var(--glow)"; e.currentTarget.style.transform = "translateY(0)"; }}>
+               <ExternalLink size={16} /> Live Demo
+             </a>
+           )}
            <a href={project.codeUrl} target="_blank" rel="noopener noreferrer" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, color: "var(--ink)", background: "var(--bg)", border: "1px solid var(--line)", padding: "12px 24px", borderRadius: 12, textDecoration: "none", transition: "background 0.2s, transform 0.2s" }} onMouseEnter={e => { e.currentTarget.style.background = "var(--surfaceH)"; e.currentTarget.style.transform = "translateY(-2px)"; }} onMouseLeave={e => { e.currentTarget.style.background = "var(--bg)"; e.currentTarget.style.transform = "translateY(0)"; }}>
              <Code2 size={16} /> Source Code
            </a>
@@ -195,17 +239,17 @@ function ProjectFormPanel({ isOpen, onClose, onSave, initialData }) {
   const isEditing = Boolean(initialData);
 
   const [form, setForm] = useState(
-    initialData ? { ...initialData, tags: initialData.tags.join(", ") } : emptyForm()
+    initialData ? { ...initialData, tags: initialData.tags.join(", "), snapshots: initialData.snapshots ? initialData.snapshots.join(", ") : "" } : emptyForm()
   );
 
   useEffect(() => {
     if (isOpen) {
-      setForm(initialData ? { ...initialData, tags: initialData.tags.join(", ") } : emptyForm());
+      setForm(initialData ? { ...initialData, tags: initialData.tags.join(", "), snapshots: initialData.snapshots ? initialData.snapshots.join(", ") : "" } : emptyForm());
     }
   }, [isOpen, initialData]);
 
   function emptyForm() {
-    return { name: "", tech: "JS", techColor: "#F7DF1E", tags: "", description: "", liveUrl: "", codeUrl: "", thumbnail: null };
+    return { name: "", tech: "JS", techColor: "#F7DF1E", tags: "", description: "", liveUrl: "", codeUrl: "", thumbnail: null, snapshots: "" };
   }
 
   function handleTechChange(value) {
@@ -216,7 +260,11 @@ function ProjectFormPanel({ isOpen, onClose, onSave, initialData }) {
   function handleSubmit(e) {
     e.preventDefault();
     if (!form.name.trim()) return;
-    onSave({ ...form, tags: form.tags.split(",").map(t => t.trim()).filter(Boolean) });
+    onSave({ 
+      ...form, 
+      tags: form.tags.split(",").map(t => t.trim()).filter(Boolean),
+      snapshots: form.snapshots ? form.snapshots.split(",").map(s => s.trim()).filter(Boolean) : []
+    });
     onClose();
   }
 
@@ -268,6 +316,11 @@ function ProjectFormPanel({ isOpen, onClose, onSave, initialData }) {
           <Field label="Description">
             <textarea rows={3} placeholder="What does this project do?" value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} style={{ ...inp, resize: "vertical" }} onFocus={focus} onBlur={blur} />
           </Field>
+          {form.tech === "Mobile" && (
+            <Field label="Snapshots (comma separated URLs)">
+              <input type="text" placeholder="https://image1.jpg, https://image2.jpg" value={form.snapshots || ""} onChange={e => setForm(p => ({ ...p, snapshots: e.target.value }))} style={inp} onFocus={focus} onBlur={blur} />
+            </Field>
+          )}
           <Field label="Live URL">
             <input type="url" placeholder="https://your-project.vercel.app" value={form.liveUrl} onChange={e => setForm(p => ({ ...p, liveUrl: e.target.value }))} style={inp} onFocus={focus} onBlur={blur} />
           </Field>
@@ -291,7 +344,7 @@ function ProjectFormPanel({ isOpen, onClose, onSave, initialData }) {
 }
 
 
-function ProjectList({ projects, onSetFeatured, onEdit, onDelete }) {
+function ProjectList({ projects, onSetFeatured, onEdit, onDelete, onViewSnapshots }) {
   if (projects.length === 0) {
     return (
       <div style={{ textAlign: "center", padding: "80px 0", color: "var(--ink3)" }}>
@@ -306,6 +359,7 @@ function ProjectList({ projects, onSetFeatured, onEdit, onDelete }) {
         <ProjectListCard
           key={p.id} project={p}
           onSetFeatured={onSetFeatured} onEdit={onEdit} onDelete={onDelete}
+          onViewSnapshots={onViewSnapshots}
         />
       ))}
     </div>
@@ -323,6 +377,7 @@ export default function Projects() {
   const [activeFilter, setActiveFilter] = useState("All");
   const [panelOpen, setPanelOpen] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
+  const [snapshotProject, setSnapshotProject] = useState(null);
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -443,6 +498,7 @@ export default function Projects() {
           onSetFeatured={handleSetFeatured}
           onEdit={p => { setEditingProject(p); setPanelOpen(true); }}
           onDelete={handleDelete}
+          onViewSnapshots={p => setSnapshotProject(p)}
         />
 
         {totalPages > 1 && (
@@ -480,6 +536,8 @@ export default function Projects() {
         onSave={handleSave}
         initialData={editingProject}
       />
+      
+      <SnapshotPopup project={snapshotProject} onClose={() => setSnapshotProject(null)} />
     </div>
   );
 }
