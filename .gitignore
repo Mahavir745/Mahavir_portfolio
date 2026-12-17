@@ -25,3 +25,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local tooling and secrets (keep .env.example, never the real file)
+.vite
+.env.*
+!.env.example
+*.pem
+*.key
