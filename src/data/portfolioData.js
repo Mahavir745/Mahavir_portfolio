@@ -124,7 +124,7 @@ export const FEATURED_PROJECTS = [
     id: "zolabs-platform",
     cover: "voice",
     title: "ZoLabs.ai: Conversational AI Platform",
-    tag: "2024 - Present",
+    tag: "2025 - Present",
     window: "ZoLabs · Study",
     short: "AI interviews for research: a study runs from design to evidence, with every finding traced to the voice behind it.",
     problem:
